@@ -97,6 +97,8 @@ object Routes {
     const val MODELS = "settings/models"
     const val CLOUD = "settings/cloud"
     const val PHONE = "settings/phone"
+    const val FREEBIRD = "settings/freebird"
+    fun freebirdChat(threadId: String, name: String) = "settings/freebird/chat/${android.net.Uri.encode(threadId)}/${android.net.Uri.encode(name)}"
     fun provider(id: String) = "settings/cloud/$id"
     fun chat(id: String) = "chat/c/$id"
     fun call(id: String) = "chat/call/$id"
@@ -168,6 +170,13 @@ fun MainShell(startTab: Tab, openOnce: String? = null, onOpened: () -> Unit = {}
                     navigation(route = Tab.Settings.graph, startDestination = Tab.Settings.route) {
                         composable(Tab.Settings.route) { SettingsScreen(onOpen = { nav.navigate(it) }) }
                         composable(Routes.MODELS) { ModelsScreen(onBack = { nav.popBackStack() }) }
+                        composable(Routes.FREEBIRD) {
+                            app.freeraven.ui.freebird.FreeBirdScreen(onBack = { nav.popBackStack() },
+                                onOpenBot = { thread, name -> nav.navigate(Routes.freebirdChat(thread, name)) })
+                        }
+                        composable("settings/freebird/chat/{threadId}/{name}") { entry ->
+                            app.freeraven.ui.freebird.FreeBirdChatScreen(entry.arguments?.getString("name").orEmpty(), onBack = { nav.popBackStack() })
+                        }
                         composable(Routes.PHONE) { app.freeraven.ui.phone.PhoneScreen(onBack = { nav.popBackStack() }) }
                         composable(Routes.CLOUD) { CloudProvidersScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(Routes.provider(it)) }) }
                         composable("settings/cloud/{id}") { ProviderScreen(onBack = { nav.popBackStack() }) }
@@ -334,6 +343,8 @@ private fun SettingsScreen(onOpen: (String) -> Unit, vm: SettingsHomeViewModel =
                 ListRow("Models", icon = RavenIcons.Cpu, iconColor = TileColors.Indigo, value = "$installed installed", chevron = true, onClick = { onOpen(Routes.MODELS) })
                 RowDivider()
                 ListRow("Cloud providers", icon = RavenIcons.Cloud, iconColor = TileColors.Blue, chevron = true, onClick = { onOpen(Routes.CLOUD) })
+                RowDivider()
+                ListRow("FreeBird", icon = RavenIcons.Phone, iconColor = TileColors.Indigo, chevron = true, onClick = { onOpen(Routes.FREEBIRD) })
                 RowDivider()
                 ListRow("Appearance", icon = RavenIcons.Moon, iconColor = TileColors.Indigo, value = lookName, chevron = true, onClick = { pickLook = true })
             }

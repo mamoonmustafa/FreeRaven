@@ -50,6 +50,7 @@ dependencies {
     implementation(project(":shell"))
     implementation(project(":voice"))
     implementation(project(":security"))
+    implementation(project(":freebird"))
     implementation(project(":inference:speech"))
     implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.hilt.work)

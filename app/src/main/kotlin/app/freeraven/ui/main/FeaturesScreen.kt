@@ -26,6 +26,7 @@ internal class Feature(val title: String, val what: String, val where: String, v
 internal val FEATURES: List<Pair<String, List<Feature>>> = listOf(
     "Chat" to listOf(
         Feature("Private chat on the phone", "Talk to AI models that run on this phone, even offline", "Chats", RavenIcons.Chat, TileColors.Brand, "tab:chat"),
+        Feature("FreeBird", "Control FreeBird on your PC from this phone", "Settings → FreeBird", RavenIcons.Phone, TileColors.Blue, Routes.FREEBIRD),
         Feature("Cloud models", "Optional: use your own keys for bigger cloud models", "Settings → Cloud providers", RavenIcons.Cloud, TileColors.Blue, Routes.CLOUD),
         Feature("Group chats", "Several bots in one conversation", "Chats → New group chat", RavenIcons.People, TileColors.Brand, "tab:chat"),
         Feature("Photos and screenshots", "Send a photo or screenshot; its text is read and vision models see it", "+ in a chat", RavenIcons.Image, TileColors.Pink, "tab:chat"),
