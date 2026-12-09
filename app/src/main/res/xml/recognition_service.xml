@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- On-device speech recognition (Whisper); required alongside the assistant service. -->
+<recognition-service xmlns:android="http://schemas.android.com/apk/res/android" />

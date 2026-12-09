@@ -1,0 +1,31 @@
+{
+  "query": "android",
+  "answer": null,
+  "images": [],
+  "results": [
+    {
+      "title": "Android | Do More With Google on Android Phones & Devices",
+      "url": "https://www.android.com/",
+      "content": "Discover more about Android & learn how our devices can help you.",
+      "score": 0.91,
+      "raw_content": null
+    },
+    {
+      "title": "Android Developers",
+      "url": "https://developer.android.com/",
+      "content": "Build apps for Android phones, tablets and more.",
+      "score": 0.85,
+      "raw_content": null,
+      "favicon": "https://developer.android.com/favicon.png"
+    },
+    {
+      "title": "Android (operating system) - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Android_(operating_system)",
+      "content": "Android is a mobile operating system based on a modified Linux kernel.",
+      "score": 0.8,
+      "raw_content": null
+    }
+  ],
+  "response_time": 1.23,
+  "request_id": "123e4567-e89b-12d3-a456-426614174111"
+}

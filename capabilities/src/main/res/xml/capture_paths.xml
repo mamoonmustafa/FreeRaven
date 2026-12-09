@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Photos taken with camera_capture: the camera app writes straight into app storage. -->
+<paths>
+    <files-path name="captures" path="captures/" />
+    <!-- Pictures made with Jeveration (Image studio, image_generate), shared through the share sheet. -->
+    <files-path name="images" path="images/" />
+</paths>

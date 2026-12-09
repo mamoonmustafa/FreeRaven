@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screen_access_description">Lets FreeRaven read the screen when a bot is asked about it, and tap or type for you. Every tap or typed text asks you first. Passwords are never read. Nothing leaves the phone unless you use a cloud model.</string>
+</resources>

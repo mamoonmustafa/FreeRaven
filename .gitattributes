@@ -1,0 +1,13 @@
+# Text files are stored with LF; Windows scripts keep CRLF.
+* text=auto
+gradlew text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.webp binary
+*.jar binary
+*.onnx binary
+*.so binary

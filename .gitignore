@@ -1,0 +1,47 @@
+# Build output and caches
+.gradle/
+.kotlin/
+build/
+.cxx/
+.externalNativeBuild/
+captures/
+*.hprof
+
+# Machine-specific settings (SDK path, build folder) — never commit
+local.properties
+
+# IDE and tool settings
+.idea/
+*.iml
+.vscode/
+.claude/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Built apps: publish them as GitHub Releases, not in the repo
+*.apk
+*.aab
+dist/*.apk
+
+# Model weights: downloaded by the app at runtime, never bundled
+*.gguf
+*.onnx_data
+*.safetensors
+*.pt
+
+# Signing keys and secrets
+*.jks
+*.keystore
+*.p12
+*.pem
+.env
+.env.*
+secrets.properties
+google-services.json
+
+# Logs
+*.log
+
+# Local distribution folder (APK builds, icon copies): built output, not source
+dist/

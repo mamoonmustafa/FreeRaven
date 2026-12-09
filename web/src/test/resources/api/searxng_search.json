@@ -1,0 +1,45 @@
+{
+  "query": "android",
+  "number_of_results": 0,
+  "results": [
+    {
+      "url": "https://www.android.com/",
+      "title": "Android | Do More With Google on Android Phones & Devices",
+      "content": "Discover more about Android & learn how our devices can help you.",
+      "publishedDate": null,
+      "thumbnail": "",
+      "engine": "duckduckgo",
+      "template": "default.html",
+      "parsed_url": ["https", "www.android.com", "/", "", "", ""],
+      "engines": ["duckduckgo", "brave"],
+      "positions": [1, 1],
+      "score": 4.0,
+      "category": "general"
+    },
+    {
+      "url": "https://developer.android.com/",
+      "title": "Android Developers",
+      "engine": "brave",
+      "engines": ["brave"],
+      "score": 1.0,
+      "category": "general"
+    },
+    {
+      "url": "https://www.android.com/",
+      "title": "Duplicate of the first result",
+      "content": "dup",
+      "engine": "google"
+    },
+    {
+      "url": "magnet:?xt=urn:btih:abc",
+      "title": "Not an http URL",
+      "content": "skipped",
+      "engine": "torrent"
+    }
+  ],
+  "answers": [],
+  "corrections": [],
+  "infoboxes": [],
+  "suggestions": ["android studio"],
+  "unresponsive_engines": [["google", "timeout"]]
+}

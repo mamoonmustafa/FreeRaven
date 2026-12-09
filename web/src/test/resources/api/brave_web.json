@@ -1,0 +1,63 @@
+{
+  "type": "search",
+  "query": {
+    "original": "android",
+    "show_strict_warning": false,
+    "is_navigational": true,
+    "spellcheck_off": true,
+    "country": "us",
+    "bad_results": false,
+    "should_fallback": false,
+    "postal_code": "",
+    "city": "",
+    "header_country": "",
+    "more_results_available": true,
+    "state": ""
+  },
+  "mixed": {
+    "type": "mixed",
+    "main": [
+      {"type": "web", "index": 0, "all": false},
+      {"type": "web", "index": 1, "all": false}
+    ],
+    "top": [],
+    "side": []
+  },
+  "web": {
+    "type": "search",
+    "results": [
+      {
+        "title": "Android | Do More With Google on Android Phones &amp; Devices",
+        "url": "https://www.android.com/",
+        "is_source_local": false,
+        "is_source_both": false,
+        "description": "Discover more about <strong>Android</strong> &amp; learn how our devices can help you.",
+        "page_age": "2026-10-01T00:00:00",
+        "profile": {"name": "Android", "url": "https://www.android.com/", "long_name": "android.com", "img": "https://imgs.search.brave.com/x.png"},
+        "language": "en",
+        "family_friendly": true,
+        "type": "search_result",
+        "subtype": "generic",
+        "meta_url": {"scheme": "https", "netloc": "android.com", "hostname": "www.android.com", "favicon": "https://imgs.search.brave.com/y.png", "path": ""}
+      },
+      {
+        "title": "Android Developers",
+        "url": "https://developer.android.com/",
+        "description": "Android Developers: build apps for <strong>Android</strong> phones.",
+        "type": "search_result",
+        "extra_snippets": ["Get the latest Android Studio."]
+      },
+      {
+        "title": "Entry without URL is skipped",
+        "description": "broken"
+      },
+      {
+        "title": "Android (operating system) - Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Android_(operating_system)",
+        "description": "<strong>Android</strong> is a mobile operating system.",
+        "type": "search_result"
+      }
+    ],
+    "family_friendly": true
+  }
+}
