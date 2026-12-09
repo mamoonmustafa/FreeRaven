@@ -224,7 +224,7 @@ fun FreeBirdChatScreen(title: String, onBack: () -> Unit, vm: FreeBirdChatViewMo
     Column(Modifier.fillMaxSize().imePadding()) {
         ScreenHeader(title, subtitle = when (ui.chat.activity) {
             "thinking" -> "Thinking…"; "working" -> "Working…"; "queued" -> "Waiting for model…"; "waiting_user" -> "Waiting for you"; else -> "FreeBird"
-        }, onBack = onBack, backLabel = "Bots")
+        }, onBack = onBack, backLabel = "FreeBird")
         LazyColumn(Modifier.weight(1f).padding(horizontal = 16.dp), state = list, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (ui.loading) item { Hint("Loading…") }
             items(ui.chat.messages, key = { it.id }) { m ->
@@ -234,8 +234,8 @@ fun FreeBirdChatScreen(title: String, onBack: () -> Unit, vm: FreeBirdChatViewMo
         ui.error?.let { Text(it, color = Raven.colors.danger, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) }
         Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(draft, { draft = it }, Modifier.weight(1f), placeholder = { Text("Message") }, colors = fieldColors, maxLines = 4)
-            if (ui.chat.busy) RavenButton("Stop", vm::stop, style = ButtonStyle.Secondary)
-            else RavenButton("Send", { vm.send(draft); draft = "" }, enabled = draft.isNotBlank() && !ui.sending)
+            if (ui.chat.busy) RavenButton("Stop", vm::stop, style = ButtonStyle.Secondary, compact = true)
+            else RavenButton("Send", { vm.send(draft); draft = "" }, enabled = draft.isNotBlank() && !ui.sending, compact = true)
         }
     }
 }
