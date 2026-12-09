@@ -64,7 +64,7 @@ data class FbMessage(
     val createdAt: String = "",
 ) {
     /** All text parts joined: what the chat bubble shows. */
-    val text: String get() = parts.filter { it.type == "text" }.joinToString("\n") { it.text.orEmpty() }
+    val text: String get() = parts.filter { it.type == "text" }.joinToString("\n\n") { it.text.orEmpty() }
 
     /** Tool calls waiting for the user's decision. */
     val pendingApprovals: List<FbApproval>

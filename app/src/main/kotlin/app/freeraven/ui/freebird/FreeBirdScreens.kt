@@ -184,12 +184,12 @@ class FreeBirdChatViewModel @Inject constructor(private val repo: FreeBirdReposi
         }
     }
 
-    fun send(text: String) {
+    fun send(text: String, onFailed: () -> Unit = {}) {
         val client = repo.client() ?: return
         if (text.isBlank()) return
         _ui.update { it.copy(sending = true, error = null) }
         viewModelScope.launch {
-            try { client.send(threadId, text.trim()) } catch (e: FreeBirdException) { _ui.update { it.copy(error = e.message) } }
+            try { client.send(threadId, text.trim()) } catch (e: FreeBirdException) { _ui.update { it.copy(error = e.message) }; onFailed() }
             _ui.update { it.copy(sending = false) }
         }
     }
@@ -235,7 +235,7 @@ fun FreeBirdChatScreen(title: String, onBack: () -> Unit, vm: FreeBirdChatViewMo
         Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(draft, { draft = it }, Modifier.weight(1f), placeholder = { Text("Message") }, colors = fieldColors, maxLines = 4)
             if (ui.chat.busy) RavenButton("Stop", vm::stop, style = ButtonStyle.Secondary, compact = true)
-            else RavenButton("Send", { vm.send(draft); draft = "" }, enabled = draft.isNotBlank() && !ui.sending, compact = true)
+            else RavenButton("Send", { val sent = draft; draft = ""; vm.send(sent) { if (draft.isEmpty()) draft = sent } }, enabled = draft.isNotBlank() && !ui.sending, compact = true)
         }
     }
 }
