@@ -134,3 +134,21 @@ sealed class FreeBirdException(message: String, cause: Throwable? = null) : Exce
     class Http(val status: Int, message: String) : FreeBirdException(message)
 }
 
+
+/** A saved copy of a bot's folder; rewinding puts the folder back as it was. */
+@Serializable
+data class FbCheckpoint(
+    val id: String,
+    val botId: String,
+    val label: String,
+    val kind: String = "reply",
+    val at: String = "",
+    val fileCount: Int = 0,
+    val totalBytes: Long = 0,
+)
+
+@Serializable
+data class FbRewindResult(val restored: Int = 0, val removed: Int = 0)
+
+@Serializable
+internal data class CheckpointsResponse(val checkpoints: List<FbCheckpoint>)

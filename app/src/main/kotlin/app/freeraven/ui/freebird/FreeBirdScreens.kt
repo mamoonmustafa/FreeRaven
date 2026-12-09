@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -39,6 +40,7 @@ import app.freeraven.core.ui.theme.Raven
 import app.freeraven.freebird.ApprovalDecision
 import app.freeraven.freebird.ChatState
 import app.freeraven.freebird.FbBot
+import app.freeraven.freebird.FbCheckpoint
 import app.freeraven.freebird.FbMessage
 import app.freeraven.freebird.FbEvent
 import app.freeraven.freebird.FreeBirdException
@@ -145,7 +147,21 @@ fun FreeBirdScreen(onBack: () -> Unit, onOpenBot: (threadId: String, name: Strin
     }
 }
 
-data class ChatUi(val chat: ChatState = ChatState(), val loading: Boolean = true, val error: String? = null, val sending: Boolean = false)
+data class CheckpointsUi(
+    val open: Boolean = false,
+    val loading: Boolean = false,
+    val items: List<FbCheckpoint> = emptyList(),
+    val confirming: String? = null,
+    val message: String? = null,
+)
+
+data class ChatUi(
+    val chat: ChatState = ChatState(),
+    val loading: Boolean = true,
+    val error: String? = null,
+    val sending: Boolean = false,
+    val checkpoints: CheckpointsUi = CheckpointsUi(),
+)
 
 @HiltViewModel
 class FreeBirdChatViewModel @Inject constructor(private val repo: FreeBirdRepository, saved: SavedStateHandle) : ViewModel() {
@@ -196,6 +212,45 @@ class FreeBirdChatViewModel @Inject constructor(private val repo: FreeBirdReposi
 
     fun stop() { viewModelScope.launch { runCatching { repo.client()?.stop(threadId) } } }
 
+    private fun cp(f: (CheckpointsUi) -> CheckpointsUi) = _ui.update { it.copy(checkpoints = f(it.checkpoints)) }
+
+    /** Opens or closes the list of saved copies of this bot's folder. */
+    fun toggleCheckpoints() {
+        if (_ui.value.checkpoints.open) { cp { it.copy(open = false, confirming = null) }; return }
+        cp { it.copy(open = true, loading = true, message = null) }
+        loadCheckpoints()
+    }
+
+    private fun loadCheckpoints() {
+        val client = repo.client() ?: return
+        viewModelScope.launch {
+            try {
+                val bot = client.bots().firstOrNull { it.threadId == threadId }
+                    ?: run { cp { it.copy(loading = false, message = "This chat has no bot folder to rewind.") }; return@launch }
+                val items = client.checkpoints(bot.id)
+                cp { it.copy(loading = false, items = items, message = if (items.isEmpty()) "Nothing saved yet. A copy is taken after each reply that changes files." else null) }
+            } catch (e: FreeBirdException) {
+                cp { it.copy(loading = false, message = e.message) }
+            }
+        }
+    }
+
+    fun askRewind(id: String?) = cp { it.copy(confirming = id) }
+
+    fun rewind(id: String) {
+        val client = repo.client() ?: return
+        cp { it.copy(confirming = null, loading = true) }
+        viewModelScope.launch {
+            try {
+                val r = client.rewind(id)
+                cp { it.copy(message = "Rewound: ${r.restored} files restored, ${r.removed} removed. The state before this is saved too.") }
+                loadCheckpoints()
+            } catch (e: FreeBirdException) {
+                cp { it.copy(loading = false, message = e.message) }
+            }
+        }
+    }
+
     fun decide(approvalId: String, decision: ApprovalDecision) {
         viewModelScope.launch {
             try { repo.client()?.decide(approvalId, decision) }
@@ -225,6 +280,10 @@ fun FreeBirdChatScreen(title: String, onBack: () -> Unit, vm: FreeBirdChatViewMo
         ScreenHeader(title, subtitle = when (ui.chat.activity) {
             "thinking" -> "Thinking…"; "working" -> "Working…"; "queued" -> "Waiting for model…"; "waiting_user" -> "Waiting for you"; else -> "FreeBird"
         }, onBack = onBack, backLabel = "FreeBird")
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+            RavenButton(if (ui.checkpoints.open) "Hide checkpoints" else "Checkpoints", vm::toggleCheckpoints, style = ButtonStyle.Secondary, compact = true)
+        }
+        if (ui.checkpoints.open) CheckpointsPanel(ui.checkpoints, vm::askRewind, vm::rewind)
         LazyColumn(Modifier.weight(1f).padding(horizontal = 16.dp), state = list, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (ui.loading) item { Hint("Loading…") }
             items(ui.chat.messages, key = { it.id }) { m ->
@@ -270,6 +329,29 @@ private fun MessageBubble(
                 Text(q.question.orEmpty(), color = Raven.colors.text)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     q.options.orEmpty().forEach { o -> RavenButton(o, { onAnswer(q.questionId.orEmpty(), o) }, style = ButtonStyle.Secondary, compact = true) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CheckpointsPanel(state: CheckpointsUi, onAsk: (String?) -> Unit, onRewind: (String) -> Unit) {
+    RavenCard(Modifier.fillMaxWidth().padding(16.dp)) {
+        LazyColumn(Modifier.heightIn(max = 280.dp).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (state.loading) item { Hint("Loading…") }
+            state.message?.let { item { Text(it, color = Raven.colors.muted) } }
+            items(state.items, key = { it.id }) { c ->
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(c.label, color = Raven.colors.text)
+                    Text("${c.at.take(16).replace('T', ' ')} · ${c.fileCount} files", color = Raven.colors.muted)
+                    if (state.confirming == c.id) {
+                        Text("Put the folder back to this point? Files changed since will be overwritten.", color = Raven.colors.danger)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            RavenButton("Rewind", { onRewind(c.id) }, style = ButtonStyle.Danger, compact = true)
+                            RavenButton("Cancel", { onAsk(null) }, style = ButtonStyle.Secondary, compact = true)
+                        }
+                    } else RavenButton("Rewind to here", { onAsk(c.id) }, style = ButtonStyle.Secondary, compact = true)
                 }
             }
         }

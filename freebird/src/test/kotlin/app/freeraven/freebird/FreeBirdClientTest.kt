@@ -148,4 +148,25 @@ class FreeBirdClientTest {
         server.enqueue(json("not json"))
         try { runBlocking { client.bots() }; fail() } catch (e: FreeBirdException.Http) { assertTrue(e.message!!.contains("unexpected")) }
     }
+
+    @Test fun checkpointsListAndRewind() = runBlocking {
+        server.enqueue(json("""{"checkpoints":[{"id":"cp_a","botId":"b1","label":"After: hi","kind":"reply","at":"2026-01-01T00:00:00Z","fileCount":3,"totalBytes":120,"extra":1}]}"""))
+        val list = client.checkpoints("b1")
+        assertEquals(1, list.size)
+        assertEquals("After: hi", list[0].label)
+        assertEquals("/api/bots/b1/checkpoints", server.takeRequest().path)
+        server.enqueue(json("""{"restored":2,"removed":1,"safety":null}"""))
+        val r = client.rewind("cp_a")
+        assertEquals(2, r.restored)
+        assertEquals(1, r.removed)
+        val req = server.takeRequest()
+        assertEquals("POST", req.method)
+        assertEquals("/api/checkpoints/cp_a/restore", req.path)
+        assertEquals("Bearer tok123", req.getHeader("Authorization"))
+    }
+
+    @Test fun rewindWhileBusyIsAnError() {
+        server.enqueue(json("""{"error":{"code":"busy","message":"Wait for the reply to finish, or stop it, then rewind."}}""", 409))
+        try { runBlocking { client.rewind("cp_a") }; fail("expected error") } catch (e: FreeBirdException) { assertTrue(e.message!!.contains("Wait")) }
+    }
 }

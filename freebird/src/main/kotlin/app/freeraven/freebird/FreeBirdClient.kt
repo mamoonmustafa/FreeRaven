@@ -49,6 +49,14 @@ class FreeBirdClient(
         post("/api/approvals/$approvalId", json.encodeToString(DecisionBody(decision.wire)))
     }
 
+    /** Saved copies of the bot's folder, newest first as the server sends them. */
+    suspend fun checkpoints(botId: String): List<FbCheckpoint> =
+        get("/api/bots/$botId/checkpoints").decodeBody<CheckpointsResponse>().checkpoints
+
+    /** Puts the bot's folder back as it was at [checkpointId]. Throws [FreeBirdException] when the bot is busy. */
+    suspend fun rewind(checkpointId: String): FbRewindResult =
+        post("/api/checkpoints/$checkpointId/restore", "{}").decodeBody<FbRewindResult>()
+
     suspend fun answer(questionId: String, answer: String) {
         post("/api/questions/$questionId", json.encodeToString(AnswerBody(answer)))
     }
